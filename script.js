@@ -10,13 +10,14 @@ const loader=new GLTFLoader();
 loader.load(modelPath,function(gltf){
     object=gltf.scene;
     object.scale.set(scale,scale,scale);
+    object.position.y = -0.5;
     scene.add(object);
 },
 function(xhr){
-    console.log((xhr.loader/xhr.total*100)+'%loaded');
+    console.log((xhr.loaded/xhr.total*100)+'% loaded');
 });
-const renderer=new THREE.webGLRenderer({alpha:true});
-renderer.setSize(container.clientHeight,container.clientWidth);
+const renderer=new THREE.WebGLRenderer({alpha:true});
+renderer.setSize(container.clientWidth,container.clientHeight);
 container.appendChild(renderer.domElement);
 camera.position.z=cameraZ;
 const controls=new OrbitControls(camera,renderer.domElement);
@@ -32,6 +33,7 @@ controls.autoRotate=true;
 });
 const topLight=new THREE.DirectionalLight(0xffffff,1);
 topLight.position.set(500,500,500);
+scene.add(topLight);
 const ambientLight=new THREE.AmbientLight(0xffffff,2);
 scene.add(ambientLight);
 function animate(){
@@ -43,7 +45,29 @@ window.addEventListener("resize",function(){
     const container=document.getElementById(containerId)
     camera.aspect=container.clientWidth/container.clientHeight;
     camera.updateProjectionMatrix();
-    renderer.setSize(container.clientHeight,container.clientWidth);
+    renderer.setSize(container.clientWidth,container.clientHeight);
 });
 animate();
 }
+createModel("character3d", "characters/loki.glb",2,5.8);
+createModel("character3d2","characters/doctor.glb",2,5.2);
+createModel("character3d3","characters/ant-man.glb",0.05,6);
+createModel("character3d4","characters/black_widow.glb",5,4.2);
+createModel("character3d5","characters/scarlet.glb",3,7.1);
+const music=document.getElementById("backmusic");
+const musicbutton=document.getElementById("musicbutton");
+musicbutton.textContent="Music on"
+musicbutton.addEventListener("click",async()=>{
+    if(music.paused){
+        try{
+            await music.play();
+        } catch (error) {
+            console.error("Error playing music:", error);
+        }
+        musicbutton.textContent="Music off"
+    }
+    else{
+        music.pause();
+        musicbutton.textContent="Music on";
+    }
+});
